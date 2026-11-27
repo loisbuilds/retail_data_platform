@@ -1,0 +1,16 @@
+# Virtual environment
+retail_venv/
+
+# Environment variables and secrets
+.env
+
+# Logs
+logs/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# dbt artifacts
+target/
+dbt_packages/
