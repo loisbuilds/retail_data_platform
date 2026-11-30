@@ -1,89 +1,155 @@
-Online Retail Data Platform
+# Online Retail Data Platform
 
-1. Project Overview
+## Project Overview
+This project focuses on building a data pipeline for an online retail store. The source data is stored in a PostgreSQL database, and the goal is to extract the data, load it into a separate warehouse, and transform it into a star schema using dbt for analysis.
 
-The Online Retail Data Platform is an end-to-end data engineering project designed to extract, load, transform, and analyse data from an online retail business.
+## Tools Used
 
-The project uses a PostgreSQL source database and aims to build a separate data warehouse using a dimensional modelling approach. Data will be processed into analytics-ready models to support business reporting and decision-making.
+- PostgreSQL
+- Python
+- dbt
+- Git & GitHub
+- Supabase
 
-2. Problem Statement
+## Project Setup
 
-Online retail businesses generate data across multiple operational areas, including customers, products, orders, payments, and addresses.
+### Prerequisites
+- Python
+- Git
+- PostgreSQL
 
-Without a structured data pipeline and centralised analytical environment, extracting meaningful insights from these separate datasets can be challenging.
+### Setup Instructions
 
-This project addresses that challenge by developing a data pipeline and analytical warehouse that organise operational data into a structure suitable for reporting and business analysis.
+Clone the repository:
 
-3. Project Objectives
+```bash
 
-- Extract data from a PostgreSQL source database.
-- Load source data into a separate data warehouse.
-- Implement full and incremental data loading.
-- Design a dimensional data model using a star schema.
-- Transform raw data into analytics-ready models using dbt.
-- Implement data quality checks and testing.
-- Perform SQL-based business analysis.
-- Document the architecture, processes, and findings.
+git clone
+https://github.com/loisbuilds/retail_data_platform.git
+```
+Move into the project folder:
 
-4. Technology Stack
+```bash
+cd retail_data_platform
+```
 
-Planned tools — to be updated as implementation progresses.
+Create a virtual environment:
 
-- Database: PostgreSQL
-- Data transformation: dbt
-- Programming language: Python (subject to final extraction approach)
-- Data ingestion: To be confirmed
-- Version control: Git and GitHub
-- Development environment: Visual Studio Code
+```bash
+python -m venv retail_venv
+```
 
-5. Data Sources
+Activate the virtual environment (Git Bash on Windows):
 
-The project uses an online retail PostgreSQL database containing seven operational tables:
+```bash
+source retail_venv/Scripts/activate
+```
 
-- Categories
-- Customers
-- Addresses
-- Products
-- Orders
-- Order Items
-- Payments
+Install the project dependencies:
 
-6. Project Architecture
+```bash
+pip install -r requirements.txt
+```
 
-To be documented after the warehouse and pipeline architecture have been designed.
+Create your environment file:
 
-7. Data Modelling
+```bash
+cp .env.example .env
+```
 
-The warehouse will use a dimensional modelling approach, including fact and dimension tables.
+Add the required database connection details to .env file.
 
-Detailed entity relationships, table grains, and modelling decisions will be documented during implementation.
+**Note:** Database credentials should be stored in .env and never committed to Git.
 
-8. Data Pipeline
+## How to Run
 
-Extraction, loading, incremental processing, and error-handling implementation will be documented as development progresses.
+## Project Architecture
 
-9. Data Quality and Testing
+## Extraction and Loading
 
-Data quality checks, dbt tests, and validation results will be documented here.
+## Data Modelling
+The warehouse model was designed with the required SQL analysis questions in mind, as well as the structure and contents of the source data. This helped determine which tables to create, what information to include in them, and how they should relate to one another.
 
-10. Business Analysis
+The warehouse consists of two fact tables and three dimension tables:
 
-SQL analysis will explore:
+**Fact Tables**
 
-- Monthly revenue and month-over-month growth.
-- Top-performing products and categories.
-- Customer lifetime value.
-- Payment success rates.
-- New versus returning customers.
+- fact_order_item
+- fact_payment
 
-11. Project Setup
+**Dimension Tables**
 
-Setup instructions, dependencies, and execution steps will be added as the project becomes runnable.
+- dim_customer
+- dim_product
+- dim_date
 
-12. Results and Key Findings
+### Warehouse ERD
+The diagram below shows how the fact tables relate to the dimension tables in the warehouse.
 
-To be completed after implementation and analysis.
+```mermaid
+erDiagram
+    dim_product ||--o{ fact_order_item : describes
+    dim_customer ||--o{ fact_order_item : purchases
+    dim_date ||--o{ fact_order_item : dated
 
-13. Author
+    dim_customer ||--o{ fact_payment : pays
+    dim_date ||--o{ fact_payment : dated
 
-Lois
+    dim_product {
+        int product_key PK
+        int product_id
+        string product_name
+        string sku
+        string category_name
+        boolean is_active
+    }
+
+    dim_customer {
+        int customer_key PK
+        int customer_id
+        string first_name
+        string last_name
+        date signup_date
+        boolean is_active
+    }
+
+    dim_date {
+        int date_key PK
+        date full_date
+        int day
+        int month
+        string month_name
+        int quarter
+        int year
+    }
+
+    fact_order_item {
+        int order_item_id
+        int order_id
+        int product_key FK
+        int customer_key FK
+        int date_key FK
+        int quantity
+        decimal unit_price
+        decimal discount_pct
+        string order_status
+    }
+
+    fact_payment {
+        int payment_id
+        int order_id
+        int customer_key FK
+        int date_key FK
+        string payment_method
+        string payment_status
+        decimal amount
+    }
+```
+
+### Fact Table Grain
+
+fact_order_item: One row represents a product line within an order.
+fact_payment: One row represents a recorded payment transaction.
+
+### Modelling Decision
+The two fact tables are kept separate because sales line items and payment transactions represent different processes and have different grains.
