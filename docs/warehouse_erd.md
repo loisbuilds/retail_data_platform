@@ -6,59 +6,57 @@
 erDiagram
     dim_product ||--o{ fact_order_item : describes
     dim_customer ||--o{ fact_order_item : purchases
-    dim_date ||--o{ fact_order_item : dated
+    dim_date ||--o{ fact_order_item : dates
 
     dim_customer ||--o{ fact_payment : pays
-    dim_date ||--o{ fact_payment : dated
 
     dim_product {
-        int product_key PK
-        int product_id
-        string product_name
-        string sku
-        string category_name
+        bigint product_key PK
+        bigint product_id UK
+        text product_name
+        text sku
+        text category_name
         boolean is_active
     }
 
     dim_customer {
-        int customer_key PK
-        int customer_id
-        string first_name
-        string last_name
+        bigint customer_key PK
+        bigint customer_id UK
+        text first_name
+        text last_name
         date signup_date
         boolean is_active
     }
 
     dim_date {
         int date_key PK
-        date full_date
-        int day
-        int month
-        string month_name
-        int quarter
-        int year
+        date full_date UK
+        smallint day_of_month
+        smallint month_number
+        text month_name
+        smallint quarter
+        smallint year
     }
 
     fact_order_item {
-        int order_item_id
-        int order_id
-        int product_key FK
-        int customer_key FK
+        bigint order_item_id PK
+        bigint order_id
+        bigint product_key FK
+        bigint customer_key FK
         int date_key FK
         int quantity
-        decimal unit_price
-        decimal discount_pct
-        string order_status
+        numeric unit_price
+        numeric discount_pct
+        text order_status
     }
 
     fact_payment {
-        int payment_id
-        int order_id
-        int customer_key FK
-        int date_key FK
-        string payment_method
-        string payment_status
-        decimal amount
+        bigint payment_id
+        bigint order_id
+        bigint customer_key FK
+        text payment_method
+        text payment_status
+        numeric amount
     }
 ```
 ## 2. Fact Table Grain
@@ -86,6 +84,6 @@ erDiagram
 
 - Why category_name is included in dim_product: It is obtained by joining the source products and categories tables using category_id, to support category-level sales analysis without requiring an additional category dimension.
 
-- Why dim_customer anddim_date are shared: Both dimensions support analysis across both fact tables.
+- Why dim_customer is shared: This dimensions support customer analysis across both fact tables.
 
 - Reason for this Warehouse Design: The warehouse model was designed based on the required  SQL analysis questions in mind, as well as the structure and contents of the source data.
