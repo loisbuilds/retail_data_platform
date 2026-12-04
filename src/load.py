@@ -13,7 +13,6 @@ def load_categories(categories_df):
         with connection.begin():
             connection.execute(
                 text("TRUNCATE TABLE staging.categories")
-                
                 )
 
             categories_df.to_sql(
@@ -28,7 +27,7 @@ def load_categories(categories_df):
 
 
 def load_products(products_df):
-    if categories_df.empty:
+    if products_df.empty:
         return
 
     with get_warehouse_connection() as connection:
@@ -49,7 +48,7 @@ def load_products(products_df):
 
 
 def load_customers(customers_df):
-    if categories_df.empty:
+    if customers_df.empty:
         return
 
     with get_warehouse_connection() as connection:
@@ -70,7 +69,7 @@ def load_customers(customers_df):
 
 
 def load_addresses(addresses_df):
-    if categories_df.empty:
+    if addresses_df.empty:
         return
 
     with get_warehouse_connection() as connection:
