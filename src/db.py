@@ -1,7 +1,8 @@
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import URL
-
+from sqlalchemy.exc import SQLAlchemyError
 from config import SOURCE_DB_CONFIG, WAREHOUSE_DB_CONFIG
+import time
 
 SOURCE_DB_URL = URL.create(
     "postgresql+psycopg2",
@@ -31,8 +32,19 @@ WAREHOUSE_DB_URL = URL.create(
 
 WAREHOUSE_ENGINE = create_engine(WAREHOUSE_DB_URL)
 
+def connect_with_retry(engine, attempts=3, wait=5):
+    for attempt in range(1, attempts + 1):
+        try:
+            return engine.connect()
+
+        except SQLAlchemyError:
+            if attempt == attempts:
+                raise
+
+            time.sleep(wait)
+
 def get_source_connection():
-    return SOURCE_ENGINE.connect()
+    return connect_with_retry(SOURCE_ENGINE)
 
 def check_source_connection():
     with get_source_connection() as connection:
@@ -41,4 +53,4 @@ def check_source_connection():
         return customer_count
 
 def get_warehouse_connection():
-    return WAREHOUSE_ENGINE.connect()
+    return connect_with_retry(WAREHOUSE_ENGINE)
