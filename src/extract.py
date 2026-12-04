@@ -35,3 +35,21 @@ def extract_addresses():
         addresses_df = pd.read_sql(query, connection)
 
         return addresses_df
+
+def extract_orders(last_watermark=None):
+    query = text("""
+        SELECT *
+        FROM shop.orders
+        WHERE (:last_watermark IS NULL
+            OR updated_at >= :last_watermark)
+        ORDER BY updated_at;
+    """)
+
+    with get_source_connection() as connection:
+        orders_df = pd.read_sql(
+            query,
+            connection,
+            params={"last_watermark":last_watermark}
+        )
+
+    return orders_df
