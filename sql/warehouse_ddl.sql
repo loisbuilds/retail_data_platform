@@ -143,3 +143,20 @@ CREATE TABLE IF NOT EXISTS analytics.fact_payment (
         FOREIGN KEY (customer_key)
         REFERENCES analytics.dim_customer(customer_key)
 );
+
+
+
+CREATE TABLE IF NOT EXISTS staging.etl_watermarks (
+    table_name VARCHAR(50) PRIMARY KEY,
+    last_watermark TIMESTAMPTZ,
+    updated_at TIMESTAMPTZ DEFAULT
+CURRENT_TIMESTAMP
+);
+
+
+INSERT INTO staging.etl_watermarks (table_name)
+VALUES
+    ('orders'),
+    ('order_items'),
+    ('payments')
+ON CONFLICT (table_name) DO NOTHING;

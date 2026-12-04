@@ -53,3 +53,41 @@ def extract_orders(last_watermark=None):
         )
 
     return orders_df
+
+def extract_order_items(last_watermark=None, chunksize=500):
+    query = text("""
+        SELECT *
+        FROM shop.order_items
+        WHERE (:last_watermark IS NULL
+            OR updated_at >= :last_watermark)
+        ORDER BY updated_at;
+    """)
+
+    with get_source_connection() as connection:
+        chunks = pd.read_sql(
+            query,
+            connection,
+            params={"last_watermark":last_watermark},
+            chunksize=chunksize
+        )
+
+        for chunk in chunks:
+            yield chunk
+
+def extract_payments(last_watermark=None):
+    query = text("""
+        SELECT *
+        FROM shop.payments
+        WHERE (:last_watermark IS NULL
+            OR updated_at >= :last_watermark)
+        ORDER BY updated_at;
+    """)
+
+    with get_source_connection() as connection:
+        payments_df = pd.read_sql(
+            query,
+            connection,
+            params={"last_watermark":last_watermark}
+        )
+
+    return payments_df
