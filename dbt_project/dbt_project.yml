@@ -15,4 +15,3 @@ models:
       +schema: staging
     marts:
       +materialized: table
-      +schema: analytics
