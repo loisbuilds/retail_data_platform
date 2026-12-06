@@ -1,63 +1,51 @@
-# Data Quality Assessment
+# Data Quality Report
 
 ## 1. Introduction
-As part of the initial work on this project, we explored the source database to understand the data we would be working with before building the data warehouse.
+The seven source tables were explored before building the data warehouse to identify missing values, inconsistencies and unusual records that could affect the analysis.
 
-During this process, we checked the records in the different tables and looked out for missing values, inconsistencies and unusual entries that could affect our analysis.
-
-This document contains the main findings from that exploration and some of the things we need to consider when transforming the data.
+This report summarises the main findings and how they were handled during transformation and analysis.
 
 ## 2. Source Tables and Record Counts
-During our exploration, we checked the total number of records in each of the seven source tables.
-
-| Source Table |	Number of Records |
-|---|---:|
+| Source Table | Number of Records |
+| --- | ---: |
 | categories | 8 |
 | customers | 310 |
-| addresses	| 465 |
+| addresses | 465 |
 | products | 48 |
 | orders | 1,500 |
-| order_items |	3,651 |
+| order_items | 3,651 |
 | payments | 1,583 |
 
-## 3. Findings from the Data Exploration
+## 3. Data Quality Findings
 ### 3.1 Customers
 
 The customers table contains 310 records.
 
-During our checks, we found:
-
 - 15 customers have missing email addresses.
 - 12 customers have missing phone numbers.
-- The signup dates range from 2025-04-05 to 2026-11-23.
-- 298 customers are marked as active, while 12 are inactive.
+- 298 customers are active, while 12 are inactive.
+- Signup dates range from 2025-04-05 to 2026-11-23.
 
-The missing contact details may make it difficult to use those records for customer communication. We will retain the original values in the staging table rather than fill in information that is not available.
+Handling: Missing contact details were retained as NULL in staging. Email and phone numbers were not required for the five analysis queries and were therefore not used in the calculations.
 
 ### 3.2 Addresses
 
-The addresses table contains 465 records.
+The addresses table contains 465 records:
 
-We found two types of addresses in the table:
+- 310 shipping addresses.
+- 155 billing addresses.
 
-- Shipping addresses: 310 records.
-- Billing addresses: 155 records.
-
-These records will be loaded into the staging table so that they remain available for further use if needed during the transformation process.
+Handling: All records were retained in staging for use where needed.
 
 ### 3.3 Categories
 
 The categories table contains 8 records.
 
-No specific data quality issues were recorded for this table during our initial exploration.
+Handling: No specific data quality issues were identified during exploration.
 
 ### 3.4 Products
 
-The products table contains 48 records.
-
-We found that 5 products have missing values in the cost_price column.
-
-The affected product SKUs are:
+The products table contains 48 records. Five products have missing cost_price values:
 
 - SKU-0008
 - SKU-0017
@@ -65,60 +53,49 @@ The affected product SKUs are:
 - SKU-0030
 - SKU-0042
 
-Missing cost prices could affect calculations involving product costs and profit. We will preserve these missing values rather than assume what the prices should be.
+Handling: Missing cost prices were retained as NULL. They were not used in the sales revenue calculations.
 
 ### 3.5 Orders
 
 The orders table contains 1,500 records.
 
-One of the issues we found was that some order totals were unusual:
-
 - 15 orders have a total amount of zero.
 - 1 order has a negative total amount.
+- Completed order statuses appear in different forms: completed, Completed and COMPLETE.
 
-We also noticed that the order status values are not written consistently. For example, the same completed status appears in different forms, such as completed, Completed and COMPLETE.
-
-The different capitalisation could cause problems when grouping or counting orders by status.
-
-We will need to review these records during transformation, especially because incorrect handling of order totals could affect revenue analysis. The status values will also need to be standardised.
+Handling: Order statuses were standardised in the staging model by removing extra spaces, converting values to lowercase and mapping both complete and completed to completed for consistency. Unusual order totals were retained. Revenue analysis used order item quantities, prices and discounts instead of the order total amount.
 
 ### 3.6 Order Items
 
 The order_items table contains 3,651 records.
 
-During our exploration, we found 5 records with negative quantities.
+Five records with negative quantities were identified:
 
-Since quantities are used when calculating the number of products sold and revenue, these records will need further consideration before they are used in the analytical models.
+- Four are linked to completed orders.
+- One is linked to a cancelled order.
 
-We will retain the original records in staging and investigate how they should be handled during transformation.
+The reason for these negative quantities could not be established from the available data.
+
+Handling: The records were retained in staging. Sales-based analysis applied a quantity > 0 filter to prevent negative quantities from affecting revenue and customer lifetime value calculations.
 
 ### 3.7 Payments
 
 The payments table contains 1,583 records.
 
-We identified two missing-value issues:
-
 - 85 records have missing transaction references.
 - 302 records have missing paid_at values.
 
-Missing transaction references may make it difficult to trace individual payment transactions, while missing payment dates may affect analysis that depends on when payments were made.
+Handling: Missing values were retained in staging. Payment success rates were calculated using payment statuses grouped by payment method.
 
-We will preserve these values in staging and consider the payment status when deciding how to handle them during transformation.
+### 3.8 Order and Payment Relationship
 
-## 4. How These Findings Will Be Handled
+A review of the relationship between orders and payments showed that 945 out of 946 completed orders had at least one successful payment record. Completed order ID 300 had no payment record.
 
-The findings from our exploration will help guide the next stages of the project.
+Additionally, 78 orders had multiple payment attempts, including failed and successful attempts.
 
-Since we are using a separate data warehouse, the original source data will first be loaded into the staging schema.
+Handling: Payment records were analysed separately from order item records because some orders had multiple payment attempts. This prevented order item revenue from being counted more than once when calculating sales revenue.
+## 4. Summary
 
-We will keep the source values in staging rather than making changes to the original database.
+The identified issues were considered during the transformation and analysis stages. Original source values were preserved in staging, while relevant cleaning and filtering decisions were applied in the analytical models and queries.
 
-During the transformation stage, we will address relevant issues where necessary. This may involve:
-
-- Standardising inconsistent values, such as order statuses.
-- Checking missing values before using them in calculations.
-- Reviewing unusual quantities and order totals.
-- Checking that relationships between tables are valid.
-- Adding tests to help identify data quality problems.
-
-Not every missing or unusual value will automatically be removed. We will consider how each issue affects the analysis before deciding what to do with it.
+dbt tests were also used to check important aspects of the transformed data, including missing values, uniqueness, accepted values and relationships between tables.
