@@ -10,10 +10,10 @@ from logger import logger
 
 
 try:
-    logger.info("Piepline started")
+    logger.info("Pipeline started")
 
 
-# Test the Source Database Connection
+    # Test the Source Database Connection
     query = text("""
         SELECT COUNT(*)
         FROM shop.customers;
@@ -28,70 +28,68 @@ try:
         logger.info("Source connection test successful")
         print(source_count)
 
-#Extract categories from the source database
+    # Extract categories from the source database
     logger.info("Starting categories extraction")
     categories_df = extract_categories()
     logger.info("Extracted %s categories", len(categories_df))
 
-#Load categories into the warehouse
+    # Load categories into the warehouse
     load_categories(categories_df)
     logger.info("Loaded %s categories", len(categories_df))
 
-#Extract products from the source database
+    # Extract products from the source database
     logger.info("Starting products extraction")
     products_df = extract_products()
     logger.info("Extracted %s products", len(products_df))
 
-#Load products into the warehouse
+    # Load products into the warehouse
     load_products(products_df)
     logger.info("Loaded %s products", len(products_df))
 
-#Extract customers from the source database
+    # Extract customers from the source database
     logger.info("Starting customers extraction")
     customers_df = extract_customers()
     logger.info("Extracted %s customers", len(customers_df))
 
-#Load customers into the warehouse
+    # Load customers into the warehouse
     load_customers(customers_df)
     logger.info("Loaded %s customers", len(customers_df))
 
-#Extract addresses from the source database
+    # Extract addresses from the source database
     logger.info("Starting addresses extraction")
     addresses_df = extract_addresses()
     logger.info("Extracted %s addresses", len(addresses_df))
 
-#Load addresses into the warehouse
+    # Load addresses into the warehouse
     load_addresses(addresses_df)
     logger.info("Loaded %s addresses", len(addresses_df))
 
-
-
-#Get last successful watermark for orders
+    # Get last successful watermark for orders
     orders_watermark = get_last_watermark("orders")
 
-#Extract orders from the source database
+    # Extract orders from the source database
     logger.info("Starting orders extraction")
     orders_df = extract_orders(orders_watermark)
     logger.info("Extracted %s orders", len(orders_df))
 
-#Load orders into the warehouse
+    # Load orders into the warehouse
     load_orders(orders_df)
     logger.info("Loaded %s orders", len(orders_df))
 
-#Update watermark after successful loading
+    # Update watermark after successful loading
     if not orders_df.empty:
         new_watermark = orders_df["updated_at"].max()
         update_watermark("orders", new_watermark)
         logger.info("Updated orders watermark to %s", new_watermark)
 
-# Get last successful watermark for order_items
+    # Get last successful watermark for order_items
     order_items_watermark = get_last_watermark("order_items")
 
-# Extract order_items from the source database in chunks
+    # Extract order_items from the source database in chunks
     logger.info("Starting order_items extraction")
     order_items_chunks = extract_order_items(order_items_watermark)
 
-# Load order_items into the warehouse in chunks
+    # Load order_items into the warehouse in chunks
     new_order_items_watermark = order_items_watermark
     total_order_items_loaded = 0
 
@@ -114,24 +112,24 @@ try:
 
     logger.info("Total order_items loaded: %s", total_order_items_loaded)
 
-# Update watermark after all chunks load successfully
+    # Update watermark after all chunks load successfully
     if new_order_items_watermark != order_items_watermark:
         update_watermark("order_items", new_order_items_watermark)
         logger.info("Updated order_items watermark to %s", new_order_items_watermark)
 
-# Get last successful watermark for payments
+    # Get last successful watermark for payments
     payments_watermark = get_last_watermark("payments")
 
-# Extract payments from the source database
+    # Extract payments from the source database
     logger.info("Starting payments extraction")
     payments_df = extract_payments(payments_watermark)
     logger.info("Extracted %s payments", len(payments_df))
 
-# Load payments into the warehouse
+    # Load payments into the warehouse
     load_payments(payments_df)
     logger.info("Loaded %s payments", len(payments_df))
 
-# Update watermark after successful loading
+    # Update watermark after successful loading
     if not payments_df.empty:
         new_watermark = payments_df["updated_at"].max()
         update_watermark("payments", new_watermark)

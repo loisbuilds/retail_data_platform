@@ -221,6 +221,3 @@ def load_payments(payments_df):
             )
 
             connection.execute(statement)
-
-
-
