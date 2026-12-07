@@ -6,6 +6,7 @@ retail_venv/
 
 # Logs
 logs/
+dbt_project/logs/
 
 # Python cache
 __pycache__/

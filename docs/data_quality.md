@@ -17,6 +17,7 @@ This report summarises the main findings and how they were handled during transf
 | payments | 1,583 |
 
 ## 3. Data Quality Findings
+
 ### 3.1 Customers
 
 The customers table contains 310 records.
@@ -94,6 +95,7 @@ A review of the relationship between orders and payments showed that 945 out of 
 Additionally, 78 orders had multiple payment attempts, including failed and successful attempts.
 
 Handling: Payment records were analysed separately from order item records because some orders had multiple payment attempts. This prevented order item revenue from being counted more than once when calculating sales revenue.
+
 ## 4. Summary
 
 The identified issues were considered during the transformation and analysis stages. Original source values were preserved in staging, while relevant cleaning and filtering decisions were applied in the analytical models and queries.
