@@ -4,11 +4,11 @@
 
 ```mermaid
 erDiagram
-    dim_product ||--o{ fct_order_item : describes
-    dim_customer ||--o{ fct_order_item : purchases
-    dim_date ||--o{ fct_order_item : dates
+    dim_product ||--o{ fct_order_items : describes
+    dim_customer ||--o{ fct_order_items : purchases
+    dim_date ||--o{ fct_order_items : dates
 
-    dim_customer ||--o{ fct_payment : pays
+    dim_customer ||--o{ fct_payments : pays
 
     dim_product {
         bigint product_key PK
@@ -38,7 +38,7 @@ erDiagram
         smallint year
     }
 
-    fact_order_item {
+    fct_order_items {
         bigint order_item_id PK
         bigint order_id
         bigint product_key FK
@@ -50,7 +50,7 @@ erDiagram
         text order_status
     }
 
-    fact_payment {
+    fct_payments {
         bigint payment_id PK
         bigint order_id
         bigint customer_key FK
@@ -61,10 +61,10 @@ erDiagram
 ```
 ## 2. Fact Table Grain
 
-### fct_order_item
+### fct_order_items
 - A single row represents one product line within an order.
 
-### fct_payment
+### fct_payments
 - A single row represents one recorded payment transaction.
 
 ## 3. Dimensions Table

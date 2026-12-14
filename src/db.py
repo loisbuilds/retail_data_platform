@@ -2,6 +2,7 @@ from sqlalchemy import create_engine, text
 from sqlalchemy.engine import URL
 from sqlalchemy.exc import SQLAlchemyError
 from config import SOURCE_DB_CONFIG, WAREHOUSE_DB_CONFIG
+from logger import logger
 import time
 
 SOURCE_DB_URL = URL.create(
@@ -37,8 +38,15 @@ def connect_with_retry(engine, attempts=3, wait=5):
         try:
             return engine.connect()
 
-        except SQLAlchemyError:
+        except SQLAlchemyError as error:
+            logger.warning(
+                "Database connection attempt %s of %s failed: %s",
+                attempt,
+                attempts,
+                error,
+            )
             if attempt == attempts:
+                logger.error("All database connection attempts failed.")
                 raise
 
             time.sleep(wait)

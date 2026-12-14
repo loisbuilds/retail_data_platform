@@ -26,8 +26,7 @@ Clone the repository:
 
 ```bash
 
-git clone
-https://github.com/loisbuilds/retail_data_platform.git
+git clone https://github.com/loisbuilds/retail_data_platform.git
 ```
 Move into the project folder:
 
@@ -61,20 +60,25 @@ cp .env.example .env
 
 Add the required database connection details to .env file.
 
+Ensure your local PostgreSQL server is running and the warehouse database (retail_dw) has been created before running the pipeline. The source database connection details should be configured in the .env file. 
+
 **Note:** Database credentials should be stored in .env and never committed to Git.
 
 ## Project Architecture
 
 The diagram below shows how data moves from the source database through the Python pipeline and dbt transformations, to the final analytics warehouse.
 
+![Project Architecture](docs/architecture.png)
 
 ## Extraction and Loading
+
+Extraction Method: Option 1 - Python
 
 Python was selected for the extraction and loading process because it provides more control over the pipeline and offered an opportunity to practise Python, pandas and SQLAlchemy.
 
 The pipeline extracts all seven source tables from the Supabase PostgreSQL database and loads them into the staging schema of the local PostgreSQL warehouse.
 
-Smaller tables, such as categories and products, are loaded using full refreshes, while orders, order items and payments use incremental loading based on their updated_at values.
+Categories, products, customers and addresses are loaded using full refreshes, while orders, order items and payments use incremental loading based on the updated_at column.
 
 The pipeline uses watermarks to track the last successful load. Order items are extracted in chunks to avoid loading the entire table into memory. Upserts are used for incremental tables to prevent duplicate records when the pipeline runs again.
 
@@ -108,11 +112,11 @@ The diagram below shows how the fact tables relate to the dimension tables in th
 
 ```mermaid
 erDiagram
-    dim_product ||--o{ fact_order_item : describes
-    dim_customer ||--o{ fact_order_item : purchases
-    dim_date ||--o{ fact_order_item : dates
+    dim_product ||--o{ fct_order_items : describes
+    dim_customer ||--o{ fct_order_items : purchases
+    dim_date ||--o{ fct_order_items : dates
 
-    dim_customer ||--o{ fact_payment : pays
+    dim_customer ||--o{ fct_payments : pays
 
     dim_product {
         int product_key PK
@@ -142,7 +146,7 @@ erDiagram
         int year
     }
 
-    fact_order_item {
+    fct_order_items {
         int order_item_id PK
         int order_id
         int product_key FK
@@ -154,7 +158,7 @@ erDiagram
         string order_status
     }
 
-    fact_payment {
+    fct_payments {
         int payment_id PK
         int order_id
         int customer_key FK
@@ -167,8 +171,8 @@ erDiagram
 
 ### Fact Table Grain
 
-fct_order_itemS: One row represents a product line within an order.
-fact_paymentS: One row represents a recorded payment transaction.
+fct_order_items: One row represents a product line within an order.
+fct_payments: One row represents a recorded payment transaction.
 
 ### Modelling Decision
 
@@ -176,7 +180,7 @@ The two fact tables are kept separate because sales line items and payment trans
 
 The dim_product table also includes the category name to support category-level analysis without creating an additional category dimension.
 
-The complete warehouse design decisons are documented in docs/warehouse_erd.md.
+The complete warehouse design decisions are documented in docs/warehouse_erd.md.
 
 ## How to Run
 
@@ -249,3 +253,5 @@ The data quality checks and identified source data issues are documented in docs
 ## dbt Model Lineage
 
 The screenshot below shows the relationships and dependencies between the dbt models.
+
+![dbt Model Lineage](docs/dbt_lineage.png)

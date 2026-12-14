@@ -1,6 +1,6 @@
 from sqlalchemy import text
 
-from db import SOURCE_ENGINE
+from db import get_source_connection
 
 from extract import extract_categories, extract_products, extract_customers, extract_addresses, extract_orders, extract_order_items, extract_payments
 
@@ -19,7 +19,7 @@ try:
         FROM shop.customers;
     """)
 
-    with SOURCE_ENGINE.connect() as connection:
+    with get_source_connection() as connection:
         logger.info("Connected to source database")
 
         result = connection.execute(query)
